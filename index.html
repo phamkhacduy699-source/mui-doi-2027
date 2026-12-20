@@ -117,6 +117,10 @@
     <div class="row" id="r-phone"><label class="l">Số điện thoại <i>*</i></label>
       <input type="tel" name="phone" autocomplete="tel" placeholder="09xx xxx xxx">
       <div class="err">Số điện thoại chưa đúng (10 chữ số, bắt đầu bằng 0).</div></div>
+    <div class="row" id="r-email"><label class="l">Email <i>*</i></label>
+      <input type="email" name="email" autocomplete="email" placeholder="ten@email.com">
+      <div class="hint">Bonné Atelier gửi email ghi nhận đơn hàng vào địa chỉ này.</div>
+      <div class="err">Email chưa đúng, vui lòng kiểm tra lại.</div></div>
     <div class="row" id="r-region"><label class="l">Khu vực nhận hàng <i>*</i></label>
       <select name="region" id="region"><option value="">Chọn tỉnh/thành nhận hàng</option></select>
       <div class="hint" id="regionHint">Chọn khu vực để xem thời gian giao dự kiến.</div>
@@ -259,9 +263,10 @@ function drawQR(amount,info){
 }
 var money = function(n){return n.toLocaleString("vi-VN")+"đ"};
 function fmt(d){var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+var SRV_OFF=0;
 function promoOn(){
   if(!CFG.PROMO_START&&!CFG.PROMO_END) return true;
-  var t=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+  var t=new Date(Date.now()+SRV_OFF+7*3600000).toISOString().slice(0,10);
   return (!CFG.PROMO_START||t>=CFG.PROMO_START) && (!CFG.PROMO_END||t<=CFG.PROMO_END);
 }
 function unit(){return promoOn()?CFG.PRICE_PROMO:CFG.PRICE_NORMAL}
@@ -286,8 +291,10 @@ $("#region").onchange=function(){
   $("#regionHint").textContent=!r?"Chọn khu vực để xem thời gian giao dự kiến.":((r.old?r.old+". ":"")+(r.eta?"Giao dự kiến "+r.eta+".":""));
   calc();
 };
-if(!promoOn()) $("#promo").style.display="none";
+function applyPromo(){$("#promo").style.display=promoOn()?"":"none"}
+applyPromo();
 calc();
+try{fetch(location.pathname+"?t="+Date.now(),{method:"HEAD",cache:"no-store"}).then(function(r){var h=r.headers.get("Date"),o=h?new Date(h).getTime()-Date.now():NaN;if(isFinite(o)){SRV_OFF=o;applyPromo();calc()}}).catch(function(){})}catch(e){}
 $("#minus").onclick=function(){$("#qty").value=Math.max(1,(parseInt($("#qty").value)||1)-1);calc()};
 $("#plus").onclick=function(){$("#qty").value=Math.min(45,(parseInt($("#qty").value)||1)+1);calc()};
 $("#qty").oninput=calc;
@@ -301,6 +308,7 @@ function check(){
   function mark(id,bad){$(id).classList.toggle("invalid",bad);if(bad)ok=false}
   mark("#r-name",!f.name.value.trim());
   mark("#r-phone",!/^0\d{9}$/.test(f.phone.value.replace(/[\s.\-]/g,"")));
+  mark("#r-email",!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim()));
   mark("#r-addr",f.address.value.trim().length<8);
   mark("#r-region",!f.region.value);
   return ok;
@@ -309,7 +317,7 @@ $("#f").addEventListener("submit",function(e){
   e.preventDefault();
   if(!check()) return;
   var f=this;
-  var data={name:f.name.value.trim(),phone:f.phone.value.replace(/[\s.\-]/g,""),
+  var data={name:f.name.value.trim(),phone:f.phone.value.replace(/[\s.\-]/g,""),email:f.email.value.trim(),
     address:f.address.value.trim(),region:f.region.value,qty:Math.max(1,Math.min(45,parseInt(f.qty.value)||1)),note:f.note.value.trim()};
   $("#btn").disabled=true;$("#btn").textContent="Đang tạo mã đơn...";
   function ok(res){
