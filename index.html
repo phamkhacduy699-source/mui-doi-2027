@@ -152,8 +152,8 @@
 
   <!-- BƯỚC 2: CHUYỂN KHOẢN + GỬI ẢNH -->
   <div id="step2" class="card">
-    <div class="ok"><div class="ck">&#10003;</div><h2>Đã ghi nhận đơn</h2>
-      <div class="hint">Vui lòng chuyển khoản đúng số tiền và đúng nội dung bên dưới</div></div>
+    <div class="ok"><div class="ck">&#10003;</div><h2>Chuyển khoản và gửi đơn</h2>
+      <div class="hint">Vui lòng chuyển khoản đúng số tiền và đúng nội dung bên dưới, sau đó tải ảnh chuyển khoản lên để gửi đơn</div></div>
     <div class="bank">
       <div class="b"><div><span class="k">Ngân hàng</span><span class="v" id="bBank"></span></div></div>
       <div class="b"><div><span class="k">Số tài khoản</span><span class="v" id="bAcc"></span></div><button class="cp" data-t="bAcc">Sao chép</button></div>
@@ -169,18 +169,18 @@
     <div class="warn" id="shipNote" style="background:#e9f1ff;color:#1b3f8f"></div>
     <div class="warn">Hãy chụp lại màn hình này hoặc ghi nhớ mã đơn. Mỗi khách có một mã riêng gồm tên và 4 số cuối điện thoại. Nhập đúng mã vào nội dung chuyển khoản để đơn được xác nhận nhanh.</div>
 
-    <div class="row"><label class="l">Gửi ảnh chuyển khoản <i>*</i></label>
+    <div class="row"><label class="l">Ảnh chuyển khoản <i>*</i></label>
       <div class="drop" id="drop">Bấm để chọn ảnh chụp màn hình chuyển khoản</div>
       <input type="file" id="file" accept="image/*" hidden>
       <img id="prev" alt="Ảnh chuyển khoản">
       <div class="err" id="fileErr"></div></div>
-    <button class="main" id="sendProof" disabled>Gửi ảnh chuyển khoản</button>
-    <div class="note">Chưa chuyển khoản được ngay? Bạn có thể quay lại sau, nhưng đơn chỉ giữ khi nhận được thanh toán.</div>
+    <button class="main" id="sendProof" disabled>Gửi đơn hàng</button>
+    <div class="note">Đơn chỉ được ghi nhận sau khi bạn tải ảnh chuyển khoản lên và bấm Gửi đơn hàng. Vui lòng không đóng trang trước khi gửi.</div>
   </div>
 
   <!-- BƯỚC 3: XONG -->
   <div id="step3" class="card" style="text-align:center">
-    <div class="ok"><div class="ck">&#10003;</div><h2>Đã nhận ảnh chuyển khoản</h2></div>
+    <div class="ok"><div class="ck">&#10003;</div><h2>Đã gửi đơn thành công</h2></div>
     <p id="doneMsg" style="margin:0">Bên bán sẽ đối chiếu và liên hệ qua số điện thoại để xác nhận đơn.</p>
   </div>
 </div>
@@ -321,7 +321,7 @@ $("#f").addEventListener("submit",function(e){
     address:f.address.value.trim(),region:f.region.value,qty:Math.max(1,Math.min(45,parseInt(f.qty.value)||1)),note:f.note.value.trim()};
   $("#btn").disabled=true;$("#btn").textContent="Đang tạo mã đơn...";
   function ok(res){
-    ORDER={code:res.code,total:res.total,phone:data.phone};
+    ORDER={code:res.code,total:res.total,phone:data.phone,data:data};
     $("#f").style.display="none";$("#step2").style.display="block";
     $("#bBank").textContent=CFG.BANK_NAME;$("#bAcc").textContent=CFG.ACC_NO;$("#bName").textContent=CFG.ACC_NAME;
     $("#bAmt").textContent=money(res.total);$("#bCode").textContent=res.code;drawQR(res.total,res.code);
@@ -334,7 +334,7 @@ $("#f").addEventListener("submit",function(e){
   function fail(m){$("#btn").disabled=false;$("#btn").textContent="Đặt mua và nhận thông tin chuyển khoản";
     alert("Chưa gửi được đơn: "+(m&&m.message?m.message:m)+". Vui lòng thử lại.")}
   if(hasGS) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submitOrder(data);
-  else if(CFG.API) api(Object.assign({action:"order"},data)).then(ok,fail);
+  else if(CFG.API) api(Object.assign({action:"quote"},data)).then(ok,fail);
   else setTimeout(function(){ok({code:"MD27 - "+noAccent(data.name).slice(0,20)+" - "+data.phone.slice(-4),total:unit()*data.qty})},500); // xem thử, chưa lưu dữ liệu
 });
 
@@ -371,12 +371,12 @@ function showErr(m){$("#fileErr").textContent=m;$("#fileErr").style.display="blo
 
 $("#sendProof").onclick=function(){
   if(!PHOTO) return;
-  var b=this;b.disabled=true;b.textContent="Đang gửi ảnh...";
-  function ok(){$("#step2").style.display="none";$("#step3").style.display="block";
-    $("#doneMsg").textContent="Mã đơn "+ORDER.code+". Bên bán sẽ đối chiếu và liên hệ qua số điện thoại để xác nhận đơn.";window.scrollTo(0,0)}
-  function fail(m){b.disabled=false;b.textContent="Gửi ảnh chuyển khoản";showErr("Chưa gửi được ảnh: "+(m&&m.message?m.message:m))}
+  var b=this;b.disabled=true;b.textContent="Đang gửi đơn...";
+  function ok(res){if(res&&res.code)ORDER.code=res.code;$("#step2").style.display="none";$("#step3").style.display="block";
+    $("#doneMsg").textContent="Mã đơn "+ORDER.code+". Bonné Atelier sẽ kiểm tra thông tin và gửi xác nhận đơn hàng qua Zalo theo số điện thoại bạn đã cung cấp.";window.scrollTo(0,0)}
+  function fail(m){b.disabled=false;b.textContent="Gửi đơn hàng";showErr("Chưa gửi được đơn: "+(m&&m.message?m.message:m))}
   if(hasGS) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).uploadProof(ORDER.code,ORDER.phone,PHOTO);
-  else if(CFG.API) api({action:"proof",code:ORDER.code,phone:ORDER.phone,photo:PHOTO}).then(ok,fail);
+  else if(CFG.API) api(Object.assign({action:"order",photo:PHOTO},ORDER.data)).then(ok,fail);
   else setTimeout(ok,500);
 };
 </script>
