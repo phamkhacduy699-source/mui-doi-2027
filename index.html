@@ -27,6 +27,7 @@
   .promo .pr s{font-size:20px;color:#6b7aa3}
   .promo .save{display:inline-block;margin-top:8px;background:#fff;color:#d6540b;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;border:2px solid #F98D21}
   .promo .dates{margin-top:10px;font-size:14px;font-weight:600}
+  .promo .dates:empty{display:none}
   .panel,.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(16,60,160,.16)}
   .row{margin-bottom:18px}
   label.l{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
@@ -201,7 +202,7 @@ var CFG = {
   PRICE_NORMAL: 219000,
   PRICE_PROMO: 199000,
   PROMO_START: "",            // dạng 2026-12-20
-  PROMO_END: "2026-12-27",    // dạng 2026-12-26
+  PROMO_END: "",              // để trống cả hai ngày = giá 199.000đ không thời hạn
   BANK_NAME: "Timo Digital Bank by BVBank",
   ACC_NO: "0379339612",
   BANK_BIN: "963388",         // mã ngân hàng NAPAS của Timo, dùng để tạo mã QR
@@ -284,7 +285,7 @@ function calc(){
 }
 $("#pPromo").textContent=money(CFG.PRICE_PROMO);
 $("#pNormal").textContent=money(CFG.PRICE_NORMAL);
-$("#pDates").textContent=CFG.PROMO_END?("Chương trình diễn ra "+(CFG.PROMO_START?"từ "+fmt(CFG.PROMO_START)+" ":"")+"đến hết ngày "+fmt(CFG.PROMO_END)):"Chỉ áp dụng trong 7 ngày";
+$("#pDates").textContent=CFG.PROMO_END?("Chương trình diễn ra "+(CFG.PROMO_START?"từ "+fmt(CFG.PROMO_START)+" ":"")+"đến hết ngày "+fmt(CFG.PROMO_END)):"";
 (function(){var sel=$("#region");REGIONS.forEach(function(r){var o=document.createElement("option");o.value=r.k;o.textContent=r.label;sel.appendChild(o)})})();
 $("#region").onchange=function(){
   var r=region();
